@@ -34,6 +34,27 @@ export function pgDb(url: string): Db {
   return wrap(pool);
 }
 
+/** Embedded Postgres (PGlite) for running without Docker: DATABASE_URL=pglite:./data/pg */
+export async function pgliteDb(dir: string): Promise<Db> {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { vector } = await import("@electric-sql/pglite-pgvector");
+  const pg = await PGlite.create({ dataDir: dir, extensions: { vector } });
+  let chain: Promise<unknown> = Promise.resolve();
+  // PGlite has one connection: serialize statements so concurrent workers don't interleave.
+  const run = <T>(f: () => Promise<T>) => { const p = chain.then(f, f); chain = p.catch(() => {}); return p; };
+  const db: Db = {
+    query: (sql, params) => run(async () => (await pg.query(sql, params as any[])).rows as any[]),
+    one: (sql, params) => run(async () => (await pg.query(sql, params as any[])).rows[0] as any),
+    tx: fn => fn(db),
+    close: () => pg.close(),
+  };
+  return db;
+}
+
+export async function openDb(url: string): Promise<Db> {
+  return url.startsWith("pglite:") ? pgliteDb(url.slice("pglite:".length)) : pgDb(url);
+}
+
 const MIG_DIR = join(dirname(fileURLToPath(import.meta.url)), "migrations");
 
 export async function migrate(db: Db, log = console.log) {

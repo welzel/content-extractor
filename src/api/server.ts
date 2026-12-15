@@ -9,7 +9,7 @@ export function buildApp(ctx: Ctx, webDir = join(process.cwd(), "dist/web")) {
   const app = new Hono();
   app.get("/health", async c => { await ctx.db.query("SELECT 1"); return c.json({ ok: true }); });
   app.route("/api", api(ctx));
-  app.use("/assets/*", serveStatic({ root: ctx.config.ASSETS_DIR, rewriteRequestPath: p => p.replace(/^\/assets/, "") }));
+  app.use("/media/*", serveStatic({ root: ctx.config.ASSETS_DIR, rewriteRequestPath: p => p.replace(/^\/media/, "") }));
   app.use("/*", serveStatic({ root: webDir }));
   // SPA fallback
   const index = join(webDir, "index.html");

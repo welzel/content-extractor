@@ -8,7 +8,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg", "image/avif": "avif" };
 
 /**
- * Download images referenced in markdown to ASSETS_DIR/<itemId>/ and rewrite URLs to /assets/...
+ * Download images referenced in markdown to ASSETS_DIR/<itemId>/ and rewrite URLs to /media/...
  * Failures keep the original URL. Returns rewritten markdown and stored asset rows.
  */
 export async function storeImages(ctx: Ctx, itemId: number, md: string) {
@@ -28,7 +28,7 @@ export async function storeImages(ctx: Ctx, itemId: number, md: string) {
     } catch { /* keep original URL */ }
   }
   let out = md;
-  for (const s of stored) out = out.split(s.url).join(`/assets/${s.key}`);
+  for (const s of stored) out = out.split(s.url).join(`/media/${s.key}`);
   for (const s of stored) {
     await ctx.db.query("INSERT INTO assets(item_id, storage_key, source_url, bytes) VALUES ($1,$2,$3,$4)", [itemId, s.key, s.url, s.bytes]);
   }

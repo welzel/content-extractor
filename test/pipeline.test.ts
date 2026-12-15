@@ -118,7 +118,7 @@ describe("Substack end to end", () => {
     expect(item.state).toBe("extracted");
     const c = await db.one("SELECT markdown, method FROM item_content");
     expect(c.method).toBe("feed");
-    expect(c.markdown).toContain(`/assets/${item.id}/`);
+    expect(c.markdown).toContain(`/media/${item.id}/`);
     const topics = await db.query("SELECT label FROM item_topics ORDER BY label");
     expect(topics.map(t => t.label)).toEqual(["product discovery", "roadmaps"]);
     const ex = await db.one("SELECT result, dropped FROM extractions");

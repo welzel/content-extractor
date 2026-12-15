@@ -2,11 +2,11 @@ import { serve } from "@hono/node-server";
 import { mkdirSync } from "node:fs";
 import { config } from "./config.js";
 import { jsonLog, realExec, type Ctx } from "./ctx.js";
-import { migrate, pgDb } from "./db/index.js";
+import { migrate, openDb } from "./db/index.js";
 import { buildApp } from "./api/server.js";
 import { startWorker } from "./queue/worker.js";
 
-const db = pgDb(config.DATABASE_URL);
+const db = await openDb(config.DATABASE_URL);
 await migrate(db);
 mkdirSync(config.ASSETS_DIR, { recursive: true });
 const ctx: Ctx = { db, config, fetch: globalThis.fetch, exec: realExec, log: jsonLog };

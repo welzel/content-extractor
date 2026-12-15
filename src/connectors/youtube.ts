@@ -86,13 +86,15 @@ export const youtubeConnector: SourceConnector = {
     const recent = (feed?.entries ?? []).map(e => toItem(e.videoId!, e.title, e.publishedAt));
     let all: ItemRef[] | null = null;
     try { all = await listPlaylist(ctx, listRef(src)); } catch (e) { ctx.log("youtube listing failed", { error: String(e) }); }
-    const dates = (all ?? recent).map(i => i.publishedAt).filter(Boolean) as Date[];
+    // yt-dlp flat listings carry no dates: fall back to the RSS dates (then "from" is only the oldest recent video)
+    const listed = (all ?? []).map(i => i.publishedAt).filter(Boolean) as Date[];
+    const dates = listed.length ? listed : recent.map(i => i.publishedAt).filter(Boolean) as Date[];
     const n = all?.length ?? null;
     return {
       itemsAvailable: n, itemsInFeed: recent.length,
       dateRange: { from: dates.length ? new Date(Math.min(...dates.map(Number))).toISOString() : undefined, to: dates.length ? new Date(Math.max(...dates.map(Number))).toISOString() : undefined },
       postsPerWeek: postsPerWeek(recent.map(i => i.publishedAt!).filter(Boolean)),
-      fullTextInFeed: false,
+      fullTextInFeed: null,
       backfill: all ? { possible: "yes", method: ctx.config.YOUTUBE_API_KEY ? "YouTube Data API" : "yt-dlp listing" }
                     : { possible: "partial", method: "RSS (last ~15 videos)", note: "full listing failed" },
       estimate: { items: n ?? recent.length, costUsd: (n ?? recent.length) * DEFAULT_COST_PER_ITEM_USD, minutes: Math.ceil((n ?? recent.length) * 0.3) },
