@@ -1,8 +1,8 @@
 import type { Db } from "../db/index.js";
 
 export type JobKind =
-  | "resolve_source" | "poll_source" | "backfill_source"
-  | "fetch_item" | "extract_item" | "compute_stats";
+  | "analyze_source" | "poll_source" | "backfill_source"
+  | "fetch_item" | "extract_item";
 
 export interface Job { id: number; kind: JobKind; payload: any; attempts: number; max_attempts: number; }
 

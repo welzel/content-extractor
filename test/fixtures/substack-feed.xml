@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+<channel>
+<title>The Beautiful Mess</title>
+<link>https://cutlefish.substack.com</link>
+<generator>Substack</generator>
+<item>
+<title>Beyond the roadmap</title>
+<link>https://cutlefish.substack.com/p/beyond-the-roadmap?utm_source=rss</link>
+<guid isPermaLink="false">https://cutlefish.substack.com/p/beyond-the-roadmap</guid>
+<dc:creator>John Cutler</dc:creator>
+<pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+<description>Short teaser.</description>
+<content:encoded><![CDATA[<p>Most teams treat the roadmap as a promise. It works better as a set of bets with explicit assumptions that the team revisits every month.</p><p>Here is a pattern I keep seeing at product companies of every size: leaders ask for certainty, teams respond with dates, and the dates become the strategy. The fix is not a better template. The fix is to make the bets and the assumptions visible, and to review them on a regular cadence with the people who own the outcomes.</p><p>Three practices help. First, write each initiative as a bet with the outcome you expect and the evidence that would change your mind. Second, hold a monthly review where you look only at the assumptions, not at the delivery status. Third, keep a short list of the opportunities you decided not to pursue, so the team can see the trade-offs.</p><p>When I worked with Amplitude customers, the teams that did this consistently were faster to stop bad initiatives. They also had better conversations with their executives, because the conversation moved from dates to learning.</p><img src="https://substackcdn.com/image/fetch/chart.png" alt="chart"><p>Teams that adopt a monthly assumption review stop failing initiatives earlier, often within one or two cycles, which frees capacity for the bets that matter. This is the single highest leverage habit I have seen in product organizations over the last ten years, and it costs almost nothing to start.</p><p>If you try one thing this month, pick your three biggest initiatives, write down the key assumption behind each, and put a 30 minute review on the calendar.</p>]]></content:encoded>
+</item>
+</channel>
+</rss>
