@@ -27,7 +27,8 @@ export async function chat(ctx: Ctx, opts: {
 }): Promise<LlmResult> {
   if (!ctx.config.OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY is not set");
   await assertBudget(ctx);
-  const model = opts.model ?? ctx.config.EXTRACTION_MODEL;
+  const setting = await ctx.db.one<{ value: string }>("SELECT value FROM settings WHERE key='extraction_model'");
+  const model = opts.model ?? setting?.value ?? ctx.config.EXTRACTION_MODEL;
   const body: any = {
     model, messages: opts.messages, temperature: 0.2, max_tokens: opts.maxTokens ?? 8000,
     usage: { include: true },

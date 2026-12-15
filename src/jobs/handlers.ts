@@ -8,7 +8,7 @@ import { extractArticle, htmlToMarkdown, textLength } from "../pipeline/fulltext
 import { storeImages } from "../pipeline/images.js";
 import { extractItem } from "../extraction/extract.js";
 import { BudgetExceeded } from "../llm/openrouter.js";
-import { rowToSource, setItemState, upsertItem } from "../services.js";
+import { createSource, resolveInput, rowToSource, setItemState, upsertItem } from "../services.js";
 
 export type Handler = (ctx: Ctx, payload: any, job: Job) => Promise<void>;
 
@@ -208,7 +208,15 @@ export async function extractItemJob(ctx: Ctx, { itemId }: { itemId: number }) {
   await setItemState(ctx, itemId, "extracted");
 }
 
+/** Bulk add: resolve a source-like line (network) and create the source, or add the item it turned out to be. */
+async function resolveInputJob(ctx: Ctx, { input, batchId, userId }: { input: string; batchId: number; userId: number | null }) {
+  const r = await resolveInput(ctx, input);
+  if ("item" in r) await upsertItem(ctx, r.item, { batchId });
+  else await createSource(ctx, input, r.source, userId);
+}
+
 export const handlers: Record<JobKind, Handler> = {
+  resolve_input: resolveInputJob,
   analyze_source: analyzeSource,
   backfill_source: backfillSource,
   poll_source: pollSource,
