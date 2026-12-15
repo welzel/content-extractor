@@ -182,8 +182,10 @@ export async function extractItemJob(ctx: Ctx, { itemId }: { itemId: number }) {
       "INSERT INTO extractions(item_id, version, model, prompt_version, result, dropped, cost_usd) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id",
       [itemId, v!.v, x.model, x.promptVersion, JSON.stringify(x.result), JSON.stringify(x.dropped), x.costUsd]);
     // insights / topics always reflect the latest extraction
-    await db.query("DELETE FROM collection_insights WHERE insight_id IN (SELECT id FROM insights WHERE item_id=$1)", [itemId]);
-    await db.query("DELETE FROM insights WHERE item_id=$1", [itemId]);
+    // keep insights users saved or used (marked superseded), replace the rest
+    await db.query(`UPDATE insights SET superseded_at=now() WHERE item_id=$1 AND superseded_at IS NULL
+                    AND (used_at IS NOT NULL OR id IN (SELECT insight_id FROM collection_insights))`, [itemId]);
+    await db.query("DELETE FROM insights WHERE item_id=$1 AND superseded_at IS NULL", [itemId]);
     await db.query("DELETE FROM item_topics WHERE item_id=$1", [itemId]);
     const r = x.result;
     const rows: [string, string, string | null, object, string | null, number | null, number | null][] = [

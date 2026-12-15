@@ -203,8 +203,8 @@ export function api(ctx: Ctx) {
     const q = c.req.query();
     const rows = await db.query(
       `SELECT i.id, i.type, i.platform, i.title, i.author, i.canonical_url, i.published_at, i.state, i.paywalled, i.last_error, i.created_at,
-         (SELECT text FROM insights x WHERE x.item_id=i.id AND x.kind='core' LIMIT 1) AS core_insight,
-         (SELECT action FROM insights x WHERE x.item_id=i.id AND x.kind='core' LIMIT 1) AS core_action,
+         (SELECT text FROM insights x WHERE x.item_id=i.id AND x.kind='core' AND x.superseded_at IS NULL LIMIT 1) AS core_insight,
+         (SELECT action FROM insights x WHERE x.item_id=i.id AND x.kind='core' AND x.superseded_at IS NULL LIMIT 1) AS core_action,
          (SELECT coalesce(json_agg(label ORDER BY weight DESC), '[]') FROM item_topics t WHERE t.item_id=i.id) AS topics,
          count(*) OVER()::int AS total
        FROM items i
@@ -227,7 +227,7 @@ export function api(ctx: Ctx) {
     const [content, extraction, insights, topics, sources, tags, log, attempts] = await Promise.all([
       db.one("SELECT version, kind, markdown, segments, method, fetched_at FROM item_content WHERE item_id=$1 ORDER BY version DESC LIMIT 1", [id]),
       db.one("SELECT id, version, model, prompt_version, result, dropped, cost_usd, created_at FROM extractions WHERE item_id=$1 ORDER BY version DESC LIMIT 1", [id]),
-      db.query("SELECT id, kind, text, action, detail, evidence_quote, timestamp_s, actionability, used_at FROM insights WHERE item_id=$1 ORDER BY id", [id]),
+      db.query("SELECT id, kind, text, action, detail, evidence_quote, timestamp_s, actionability, used_at FROM insights WHERE item_id=$1 AND superseded_at IS NULL ORDER BY id", [id]),
       db.query("SELECT label, weight FROM item_topics WHERE item_id=$1 ORDER BY weight DESC", [id]),
       db.query("SELECT s.id, s.title, s.platform FROM sources s JOIN source_items si ON si.source_id=s.id WHERE si.item_id=$1", [id]),
       db.query("SELECT t.name FROM tags t JOIN item_tags it ON it.tag_id=t.id WHERE it.item_id=$1 ORDER BY t.name", [id]),
@@ -269,12 +269,12 @@ export function api(ctx: Ctx) {
   app.get("/insights", async c => {
     const q = c.req.query();
     const rows = await db.query(
-      `SELECT x.id, x.kind, x.text, x.action, x.detail, x.evidence_quote, x.timestamp_s, x.actionability, x.used_at, x.created_at,
+      `SELECT x.id, x.kind, x.text, x.action, x.detail, x.evidence_quote, x.timestamp_s, x.actionability, x.used_at, x.created_at, x.superseded_at,
          i.id AS item_id, i.title AS item_title, i.platform, i.type, i.canonical_url, i.author, coalesce(i.published_at, i.created_at) AS published_at,
          (SELECT coalesce(json_agg(label ORDER BY weight DESC), '[]') FROM item_topics t WHERE t.item_id=i.id) AS topics,
          count(*) OVER()::int AS total
        FROM insights x JOIN items i ON i.id=x.item_id
-       WHERE i.deleted_at IS NULL
+       WHERE i.deleted_at IS NULL AND (x.superseded_at IS NULL OR $7::int IS NOT NULL)
          AND ($1::text IS NULL OR x.kind=$1) AND ($2::int IS NULL OR coalesce(x.actionability, 0) >= $2)
          AND ($3::text IS NULL OR x.search @@ websearch_to_tsquery('english', $3))
          AND ($4::text IS NULL OR EXISTS (SELECT 1 FROM item_topics t WHERE t.item_id=i.id AND t.label=$4))

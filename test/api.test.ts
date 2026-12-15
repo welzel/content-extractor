@@ -95,3 +95,19 @@ describe("API", () => {
     expect((await req("GET", "/api/audit")).body.entries.some((e: any) => e.target_type === "setting")).toBe(true);
   });
 });
+
+describe("re-extraction", () => {
+  it("keeps insights that are in a collection", async () => {
+    const ins = (await req("GET", "/api/insights?kind=insight")).body.insights[0];
+    const col = (await req("POST", "/api/collections", { name: "Strategy" })).body;
+    await req("POST", `/api/collections/${col.id}/insights`, { insightId: ins.id });
+    await req("POST", `/api/items/${ins.item_id}/reextract`, {});
+    await drain(ctx);
+    const saved = (await req("GET", `/api/insights?collection=${col.id}`)).body.insights;
+    expect(saved.map((x: any) => x.id)).toEqual([ins.id]);
+    expect(saved[0].superseded_at).not.toBeNull();
+    const current = (await req("GET", "/api/insights?kind=insight")).body.insights;
+    expect(current).toHaveLength(1);
+    expect(current[0].id).not.toBe(ins.id);
+  });
+});
